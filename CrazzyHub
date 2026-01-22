@@ -1,0 +1,263 @@
+--[[ 
+
+    CrazzyHub V38 - LITE
+
+    - Auto Coins: Coleta global via Touch
+
+    - Teleports: Slots A e B
+
+    - Design: Roxo Neon Arrastável
+
+]]
+
+local player = game:GetService("Players").LocalPlayer
+
+local workspace = game:GetService("Workspace")
+
+local runService = game:GetService("RunService")
+
+local starterGui = game:GetService("StarterGui")
+
+_G.AutoCoins = false
+
+local PosA, PosB = nil, nil
+
+-- Função de Notificação
+
+local function Notify(t, msg)
+
+    pcall(function()
+
+        starterGui:SetCore("SendNotification", {Title = t, Text = msg, Duration = 2})
+
+    end)
+
+end
+
+-- Limpeza de UIs anteriores
+
+for _, v in pairs(player.PlayerGui:GetChildren()) do
+
+    if v.Name == "CrazzyHubV38" or v.Name == "CrazzyOpen" then v:Destroy() end
+
+end
+
+-- FUNÇÃO ARRASTÁVEL
+
+local function MakeDraggable(frame)
+
+    local dragging, dragInput, dragStart, startPos
+
+    frame.InputBegan:Connect(function(input)
+
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+            dragging = true; dragStart = input.Position; startPos = frame.Position
+
+            input.Changed:Connect(function()
+
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+
+            end)
+
+        end
+
+    end)
+
+    frame.InputChanged:Connect(function(input)
+
+        if input.UserInputType == Enum.UserInputType.MouseMovement then dragInput = input end
+
+    end)
+
+    runService.RenderStepped:Connect(function()
+
+        if dragging and dragInput then
+
+            local delta = dragInput.Position - dragStart
+
+            frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+
+        end
+
+    end)
+
+end
+
+-- UI - BOTÃO ABRIR
+
+local openSg = Instance.new("ScreenGui", player.PlayerGui)
+
+openSg.Name = "CrazzyOpen"; openSg.ResetOnSpawn = false
+
+local openBtn = Instance.new("TextButton", openSg)
+
+openBtn.Size = UDim2.new(0, 100, 0, 35); openBtn.Position = UDim2.new(0, 10, 0.4, 0)
+
+openBtn.Text = "Crazzy Hub"; openBtn.BackgroundColor3 = Color3.fromRGB(35, 0, 70)
+
+openBtn.TextColor3 = Color3.new(1, 1, 1); openBtn.Font = "GothamBold"
+
+Instance.new("UICorner", openBtn); Instance.new("UIStroke", openBtn).Color = Color3.fromRGB(180, 0, 255)
+
+-- UI - MENU PRINCIPAL
+
+local sg = Instance.new("ScreenGui", player.PlayerGui)
+
+sg.Name = "CrazzyHubV38"; sg.ResetOnSpawn = false
+
+local main = Instance.new("Frame", sg)
+
+main.Size = UDim2.new(0, 420, 0, 280); main.Position = UDim2.new(0.5, -210, 0.4, -140)
+
+main.BackgroundColor3 = Color3.fromRGB(15, 0, 25); main.Visible = true
+
+Instance.new("UICorner", main); Instance.new("UIStroke", main).Color = Color3.fromRGB(150, 0, 255)
+
+MakeDraggable(main)
+
+openBtn.MouseButton1Click:Connect(function() main.Visible = not main.Visible end)
+
+-- Sidebar
+
+local sidebar = Instance.new("Frame", main)
+
+sidebar.Size = UDim2.new(0, 120, 1, 0); sidebar.BackgroundColor3 = Color3.fromRGB(25, 0, 40)
+
+Instance.new("UICorner", sidebar)
+
+local layout = Instance.new("UIListLayout", sidebar); layout.Padding = UDim.new(0, 5); layout.HorizontalAlignment = "Center"
+
+Instance.new("UIPadding", sidebar).PaddingTop = UDim.new(0, 10)
+
+local content = Instance.new("Frame", main)
+
+content.Position = UDim2.new(0, 130, 0, 10); content.Size = UDim2.new(1, -140, 1, -20); content.BackgroundTransparency = 1
+
+local pages = {}
+
+local function CreatePage(name)
+
+    local f = Instance.new("Frame", content)
+
+    f.Size = UDim2.new(1, 0, 1, 0); f.BackgroundTransparency = 1; f.Visible = false
+
+    Instance.new("UIListLayout", f).Padding = UDim.new(0, 10)
+
+    
+
+    local b = Instance.new("TextButton", sidebar)
+
+    b.Size = UDim2.new(0.9, 0, 0, 40); b.Text = name; b.BackgroundColor3 = Color3.fromRGB(40, 0, 80)
+
+    b.TextColor3 = Color3.new(1, 1, 1); b.Font = "GothamSemibold"; Instance.new("UICorner", b)
+
+    b.MouseButton1Click:Connect(function()
+
+        for _, p in pairs(pages) do p.Visible = false end
+
+        f.Visible = true
+
+    end)
+
+    pages[name] = f
+
+    return f
+
+end
+
+local pCoins = CreatePage("MOEDAS")
+
+local pTPA = CreatePage("SLOT A")
+
+local pTPB = CreatePage("SLOT B")
+
+pCoins.Visible = true
+
+local function ActionBtn(parent, txt, color, callback)
+
+    local btn = Instance.new("TextButton", parent)
+
+    btn.Size = UDim2.new(0.95, 0, 0, 50); btn.Text = txt; btn.BackgroundColor3 = color
+
+    btn.TextColor3 = Color3.new(1, 1, 1); btn.Font = "GothamBold"; Instance.new("UICorner", btn)
+
+    btn.MouseButton1Click:Connect(callback)
+
+    return btn
+
+end
+
+-- --- ABA MOEDAS ---
+
+local cBtn = ActionBtn(pCoins, "AUTO COINS: OFF", Color3.fromRGB(60, 0, 100), function()
+
+    _G.AutoCoins = not _G.AutoCoins
+
+    Notify("Moedas", _G.AutoCoins and "Coleta Ativada!" or "Desligado!")
+
+end)
+
+-- --- TELEPORTS ---
+
+ActionBtn(pTPA, "SALVAR A", Color3.fromRGB(40, 0, 120), function() PosA = player.Character.HumanoidRootPart.CFrame; Notify("A", "Salvo!") end)
+
+ActionBtn(pTPA, "IR PARA A", Color3.fromRGB(80, 0, 180), function() if PosA then player.Character.HumanoidRootPart.CFrame = PosA end end)
+
+ActionBtn(pTPB, "SALVAR B", Color3.fromRGB(40, 0, 120), function() PosB = player.Character.HumanoidRootPart.CFrame; Notify("B", "Salvo!") end)
+
+ActionBtn(pTPB, "IR PARA B", Color3.fromRGB(80, 0, 180), function() if PosB then player.Character.HumanoidRootPart.CFrame = PosB end end)
+
+-- LOOP AUTO COINS
+
+task.spawn(function()
+
+    while true do
+
+        task.wait(0.1)
+
+        if _G.AutoCoins and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+
+            local hrp = player.Character.HumanoidRootPart
+
+            for _, v in pairs(workspace:GetDescendants()) do
+
+                if v:IsA("BasePart") and (v.Name:lower():find("coin") or v.Name:lower():find("moeda")) then
+
+                    firetouchinterest(hrp, v, 0)
+
+                    firetouchinterest(hrp, v, 1)
+
+                end
+
+            end
+
+        end
+
+    end
+
+end)
+
+-- Atualização de Cores
+
+task.spawn(function()
+
+    while task.wait(0.5) do
+
+        cBtn.Text = _G.AutoCoins and "AUTO COINS: LIGADO" or "AUTO COINS: OFF"
+
+        cBtn.BackgroundColor3 = _G.AutoCoins and Color3.fromRGB(150, 0, 255) or Color3.fromRGB(60, 0, 100)
+
+    end
+
+end)
+
+-- FECHAR
+
+local close = Instance.new("TextButton", main)
+
+close.Size = UDim2.new(0, 30, 0, 30); close.Position = UDim2.new(1, -35, 0, 5); close.Text = "X"
+
+close.BackgroundColor3 = Color3.fromRGB(100, 0, 0); close.TextColor3 = Color3.new(1,1,1)
+
+Instance.new("UICorner", close); close.MouseButton1Click:Connect(function() main.Visible = false end)
